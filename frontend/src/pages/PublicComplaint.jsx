@@ -93,7 +93,9 @@ const PublicComplaint = () => {
       
       setSuccess({
         message: response.message,
-        complaintId: response.trackingId
+        complaintId: response.trackingId,
+        blockchainVerified: response.blockchainVerified,
+        blockchainHash: response.data?.blockchainHash
       });
 
       // Reset form
@@ -173,6 +175,39 @@ const PublicComplaint = () => {
                     📝 {t('complaint.saveId')}
                   </p>
                 </div>
+                
+                {/* Blockchain Verification Status */}
+                {success.blockchainVerified && (
+                  <div className="mt-4 bg-blue-900/50 border border-blue-500 rounded-lg p-4">
+                    <div className="flex items-center">
+                      <span className="text-2xl mr-3">🔗</span>
+                      <div className="flex-1">
+                        <p className="font-semibold text-blue-300">
+                          {t('hero.blockchainVerified')} ✅
+                        </p>
+                        <p className="text-sm text-blue-400">
+                          {t('complaint.blockchainNote')}
+                        </p>
+                        {success.blockchainHash && (
+                          <p className="text-xs text-slate-400 mt-1 font-mono break-all">
+                            TX: {success.blockchainHash}
+                          </p>
+                        )}
+                      </div>
+                      {success.blockchainHash && (
+                        <a
+                          href={`https://sepolia.etherscan.io/tx/${success.blockchainHash}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-2 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                        >
+                          View →
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+                
                 <div className="mt-4">
                   <a
                     href={`/track/${success.complaintId}`}
