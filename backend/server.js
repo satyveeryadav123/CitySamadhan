@@ -1,5 +1,8 @@
-import express from 'express';
 import dotenv from 'dotenv';
+// Load environment variables FIRST before any other imports
+dotenv.config();
+
+import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
@@ -20,9 +23,6 @@ import exotelRoutes from './routes/exotelRoutes.js';  // Exotel SMS + IVR
 // ES Module dirname fix
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// Load environment variables
-dotenv.config();
 
 // Initialize Express app
 const app = express();
