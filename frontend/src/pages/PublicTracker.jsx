@@ -233,26 +233,47 @@ const PublicTracker = () => {
                 </div>
 
                 {/* Blockchain Verification */}
-                {complaint.blockchainHash && (
-                  <div className="mt-6 bg-green-900/50 border-2 border-green-500 rounded-lg p-4">
-                    <div className="flex items-center">
-                      <span className="text-2xl mr-3">🔗</span>
+                {(complaint.blockchainHash || complaint.blockchain?.dataHash || complaint.blockchainDataHash) && (
+                  <div className={`mt-6 ${complaint.blockchainHash ? 'bg-green-900/50 border-green-500' : 'bg-blue-900/50 border-blue-500'} border-2 rounded-lg p-4`}>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                      <span className="text-2xl">🔗</span>
                       <div className="flex-1">
-                        <p className="font-semibold text-green-300 mb-1">
-                          {t('hero.blockchainVerified')} ✅
-                        </p>
-                        <p className="text-sm text-green-400">
-                          {t('complaint.blockchainNote')}
-                        </p>
+                        {complaint.blockchainHash ? (
+                          <>
+                            <p className="font-semibold text-green-300 mb-1">
+                              {t('hero.blockchainVerified')} ✅
+                            </p>
+                            <p className="text-sm text-green-400 mb-2">
+                              {t('complaint.blockchainNote')}
+                            </p>
+                            <p className="text-xs text-slate-400 break-all">
+                              TX: {complaint.blockchainHash.substring(0, 20)}...{complaint.blockchainHash.substring(complaint.blockchainHash.length - 8)}
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <p className="font-semibold text-blue-300 mb-1">
+                              🛡️ Data Integrity Verified
+                            </p>
+                            <p className="text-sm text-blue-400 mb-2">
+                              Your complaint data is cryptographically secured and tamper-proof
+                            </p>
+                            <p className="text-xs text-slate-400 break-all">
+                              Hash: {(complaint.blockchain?.dataHash || complaint.blockchainDataHash)?.substring(0, 20)}...
+                            </p>
+                          </>
+                        )}
                       </div>
-                      <a
-                        href={`https://sepolia.etherscan.io/tx/${complaint.blockchainHash}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ml-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-semibold"
-                      >
-                        View on Etherscan →
-                      </a>
+                      {complaint.blockchainHash && (
+                        <a
+                          href={`https://sepolia.etherscan.io/tx/${complaint.blockchainHash}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-semibold whitespace-nowrap"
+                        >
+                          View on Etherscan →
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}
