@@ -3,6 +3,7 @@ import LandTransfer from '../models/LandTransfer.js';
 import cloudinaryService from '../services/cloudinaryService.js';
 import landRegistryBlockchain from '../services/landRegistryBlockchainService.js';
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 
 // Helper to generate document hash
 const generateDocumentHash = (content) => {
@@ -183,14 +184,29 @@ export const getProperties = async (req, res) => {
   }
 };
 
-// Get single property by ID
+// Get single property by ID (supports both MongoDB _id and custom propertyId)
 export const getPropertyById = async (req, res) => {
   try {
-    const property = await Property.findById(req.params.id)
-      .populate('currentOwner', 'name phone email')
-      .populate('ownershipHistory.owner', 'name phone')
-      .populate('documents.uploadedBy', 'name')
-      .populate('documents.verifiedBy', 'name');
+    const { id } = req.params;
+    let property;
+
+    // Check if id is a valid MongoDB ObjectId
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      property = await Property.findById(id)
+        .populate('currentOwner', 'name phone email')
+        .populate('ownershipHistory.owner', 'name phone')
+        .populate('documents.uploadedBy', 'name')
+        .populate('documents.verifiedBy', 'name');
+    }
+
+    // If not found by _id, try finding by propertyId
+    if (!property) {
+      property = await Property.findOne({ propertyId: id })
+        .populate('currentOwner', 'name phone email')
+        .populate('ownershipHistory.owner', 'name phone')
+        .populate('documents.uploadedBy', 'name')
+        .populate('documents.verifiedBy', 'name');
+    }
 
     if (!property) {
       return res.status(404).json({
