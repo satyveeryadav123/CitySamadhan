@@ -54,6 +54,7 @@ const DOCUMENT_TYPES = [
 
 export default function PropertyRegistration() {
   const navigate = useNavigate();
+  const { user } = useAuthStore();
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
