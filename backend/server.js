@@ -2,6 +2,8 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import connectDB from './config/database.js';
 import redisClient from './config/redis.js';
 import blockchainService from './services/blockchainService.js';
@@ -14,6 +16,10 @@ import categoryRoutes from './routes/categoryRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import landRoutes from './routes/landRoutes.js';
 import exotelRoutes from './routes/exotelRoutes.js';  // Exotel SMS + IVR
+
+// ES Module dirname fix
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Load environment variables
 dotenv.config();
@@ -35,7 +41,12 @@ const corsOptions = {
       ? [
           'https://citysamadhan.in',
           'https://www.citysamadhan.in',
-          'https://api.citysamadhan.in'
+          'https://api.citysamadhan.in',
+          'https://city-samadhan.vercel.app',
+          'https://city-samadhan-backend.vercel.app',
+          /\.vercel\.app$/,
+          /\.railway\.app$/,
+          /\.up\.railway\.app$/
         ]
       : [
           'http://localhost:3000',
@@ -103,7 +114,21 @@ app.use('/api/users', userRoutes);
 app.use('/api/land', landRoutes);
 app.use('/api/ivr', exotelRoutes);  // Exotel IVR + SMS
 
-// 404 Handler
+// Serve Frontend Static Files (for Railway/Production)
+if (process.env.NODE_ENV === 'production') {
+  const frontendDistPath = path.join(__dirname, '../frontend/dist');
+  app.use(express.static(frontendDistPath));
+  
+  // Handle React Router - serve index.html for all non-API routes
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path === '/health') {
+      return next();
+    }
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+}
+
+// 404 Handler (only for API routes in production)
 app.use((req, res) => {
   res.status(404).json({ 
     success: false,
