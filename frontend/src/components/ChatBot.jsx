@@ -133,19 +133,26 @@ How can I help you?`;
   };
 
   const getFallbackResponse = (query) => {
-    const q = query.toLowerCase()
-      .replace(/kaise/g, 'how').replace(/kese/g, 'how')
-      .replace(/kya/g, 'what').replace(/kaha/g, 'where').replace(/kahan/g, 'where')
-      .replace(/kitna/g, 'amount').replace(/kitne/g, 'amount')
-      .replace(/banwa/g, 'make').replace(/bnwa/g, 'make')
-      .replace(/btao/g, 'tell').replace(/batao/g, 'tell').replace(/bta/g, 'tell')
-      .replace(/chahiye/g, 'need').replace(/chaiye/g, 'need')
-      .replace(/apply/g, 'registration').replace(/registration/g, 'registration');
+    // Normalize the query - keep original for matching but also create normalized version
+    const q = query.toLowerCase().trim();
     
-    // Health Schemes (specific match)
-    if ((q.includes('health') || q.includes('स्वास्थ्य') || q.includes('swasthya') || q.includes('medical') || q.includes('hospital')) && !q.includes('kisan') && !q.includes('farmer')) {
-      if (q.includes('ayushman') || q.includes('आयुष्मान') || q.includes('card')) {
-        return `**Ayushman Bharat Card:**
+    // Remove common Hindi/English variations and normalize
+    const normalized = q
+      .replace(/kaise|kese|कैसे/gi, 'how')
+      .replace(/banaye|bnwaye|banwaye|banaen|बनाये|बनवाये/gi, 'make')
+      .replace(/milega|milta|मिलेगा/gi, 'get')
+      .replace(/chahiye|chaiye|चाहिए/gi, 'want')
+      .replace(/batao|bataye|बताओ/gi, 'tell');
+    
+    // Ayushman Bharat / Health Card (check FIRST - most common query)
+    if (q.includes('ayushman') || q.includes('aayushman') || q.includes('ayusman') || 
+        q.includes('aayusman') || q.includes('ayushmaan') || q.includes('aayushmaan') ||
+        q.includes('आयुष्मान') || q.includes('pmjay') || q.includes('pm-jay') ||
+        q.includes('pm jay') || q.includes('golden card') || q.includes('health card') ||
+        q.includes('healthcard') || q.includes('swasthya card') || q.includes('स्वास्थ्य कार्ड') ||
+        (q.includes('health') && q.includes('card')) ||
+        (q.includes('5 lakh') || q.includes('5lakh') || q.includes('पांच लाख'))) {
+      return `**Ayushman Bharat Card (PM-JAY):**
 
 🏥 **Coverage:** ₹5 lakh/family/year (FREE!)
 
@@ -158,9 +165,20 @@ How can I help you?`;
 📱 **Check eligibility:** mera.pmjay.gov.in
 📞 **Helpline:** 14555
 
-**Benefits:** Cashless treatment, 1,400+ procedures`;
-      }
-      
+**Benefits:** 
+- Cashless treatment
+- 1,400+ procedures covered
+- All govt & empanelled hospitals
+
+**Documents:** Aadhaar, Ration Card, Photo`;
+    }
+    
+    // Health Schemes (general)
+    if (q.includes('health') || q.includes('स्वास्थ्य') || q.includes('swasthya') || 
+        q.includes('medical') || q.includes('hospital') || q.includes('ilaj') ||
+        q.includes('ilaaj') || q.includes('dawai') || q.includes('dawa') ||
+        q.includes('दवाई') || q.includes('treatment') || q.includes('bimari') ||
+        q.includes('बीमारी') || q.includes('doctor')) {
       return `**Health Schemes:**
 
 🏥 **Ayushman Bharat (PM-JAY):**
@@ -185,7 +203,10 @@ Kaunsi scheme chahiye? "Ayushman card" ya "Jan Aushadhi"?`;
     }
 
     // PM-KISAN (specific)
-    if ((q.includes('pm') || q.includes('pradhan')) && (q.includes('kisan') || q.includes('किसान') || q.includes('farmer'))) {
+    if (q.includes('pm kisan') || q.includes('pm-kisan') || q.includes('pmkisan') ||
+        q.includes('kisan samman') || q.includes('किसान') || q.includes('kisan') ||
+        q.includes('farmer') || q.includes('kheti') || q.includes('खेती') ||
+        ((q.includes('pm') || q.includes('pradhan')) && (q.includes('kisan') || q.includes('farmer')))) {
       return `**PM-KISAN:**
 
 💰 **Paisa:** ₹6,000/year (₹2,000 har 4 mahine)
@@ -202,7 +223,9 @@ Kaunsi scheme chahiye? "Ayushman card" ya "Jan Aushadhi"?`;
     }
 
     // Sukanya (specific)
-    if (q.includes('sukanya') || q.includes('सुकन्या') || (q.includes('beti') && q.includes('scheme'))) {
+    if (q.includes('sukanya') || q.includes('सुकन्या') || q.includes('suknya') ||
+        (q.includes('beti') && (q.includes('scheme') || q.includes('yojana') || q.includes('योजना'))) ||
+        (q.includes('ladki') && q.includes('yojana')) || q.includes('girl scheme')) {
       return `**Sukanya Samriddhi Yojana:**
 
 💰 **Interest:** 8.2% (tax-free!)
@@ -217,7 +240,9 @@ Tax saving + High returns!`;
     }
 
     // Ration Card (specific)
-    if (q.includes('ration') || q.includes('राशन')) {
+    if (q.includes('ration') || q.includes('राशन') || q.includes('rashan') ||
+        q.includes('bpl') || q.includes('apl') || q.includes('antyodaya') ||
+        (q.includes('card') && (q.includes('food') || q.includes('khana')))) {
       return `**Ration Card:**
 
 📋 **Types:** APL, BPL, Antyodaya
@@ -232,7 +257,10 @@ Ya CSC se
     }
 
     // MUDRA Loan (specific)
-    if (q.includes('mudra') || q.includes('loan') || q.includes('business loan')) {
+    if (q.includes('mudra') || q.includes('मुद्रा') || 
+        (q.includes('loan') && (q.includes('business') || q.includes('vyapar') || q.includes('dukan'))) ||
+        q.includes('business loan') || q.includes('vyapar loan') ||
+        q.includes('rozgar') || q.includes('रोज़गार')) {
       return `**MUDRA Loan:**
 
 💰 **Amount:** ₹10 lakh tak
@@ -249,7 +277,10 @@ No collateral!
     }
 
     // PM Awas (specific)
-    if (q.includes('awas') || q.includes('आवास') || q.includes('housing') || (q.includes('ghar') && q.includes('yojana'))) {
+    if (q.includes('awas') || q.includes('आवास') || q.includes('aawas') ||
+        q.includes('housing') || q.includes('ghar') || q.includes('घर') ||
+        q.includes('makaan') || q.includes('मकान') || q.includes('home loan') ||
+        (q.includes('pm') && (q.includes('house') || q.includes('home')))) {
       return `**PM Awas Yojana:**
 
 🏠 **Subsidy:** ₹2.67 lakh
@@ -264,7 +295,10 @@ No collateral!
     }
 
     // Scholarships (specific)
-    if (q.includes('scholarship') || q.includes('छात्रवृत्ति') || (q.includes('student') && q.includes('scheme'))) {
+    if (q.includes('scholarship') || q.includes('छात्रवृत्ति') || q.includes('chatravriti') ||
+        (q.includes('student') && q.includes('scheme')) ||
+        q.includes('padhai') || q.includes('पढ़ाई') || q.includes('education') ||
+        q.includes('fee') || q.includes('school') || q.includes('college')) {
       return `**Scholarships:**
 
 📚 **National Scholarship Portal:**
@@ -281,7 +315,9 @@ Last date: Sept-Oct usually`;
     }
 
     // Pension (specific)
-    if (q.includes('pension') || q.includes('पेंशन') || q.includes('old age')) {
+    if (q.includes('pension') || q.includes('पेंशन') || q.includes('old age') ||
+        q.includes('budhapa') || q.includes('बुढ़ापा') || q.includes('vridha') ||
+        q.includes('वृद्धा') || q.includes('senior citizen') || q.includes('retirement')) {
       return `**Pension Schemes:**
 
 👴 **PM Kisan Maan Dhan:**
@@ -297,8 +333,39 @@ Tax benefits, market returns
 Apply: Bank ya CSC`;
     }
 
+    // Women welfare schemes (specific)
+    if (q.includes('women') || q.includes('mahila') || q.includes('महिला') ||
+        q.includes('lady') || q.includes('aurat') || q.includes('औरत') ||
+        q.includes('wife') || q.includes('patni') || q.includes('stree')) {
+      return `**Mahila (Women) Schemes:**
+
+👩 **Ujjwala Yojana:**
+- Free LPG connection
+- ₹1,600 subsidy
+- BPL families
+
+💰 **Mahila Samman Bachat Patra:**
+- ₹2 lakh invest kar sakte ho
+- 7.5% interest rate
+- 2 years maturity
+
+👩‍🎓 **Women Scholarships:**
+- Higher education ke liye
+- CBSE Udaan scheme
+
+🏦 **Mudra for Women:**
+- Business loan ₹10 lakh tak
+- No collateral needed
+
+📱 **Apply:** Nearest bank/CSC
+📞 **Helpline:** 181 (Women helpline)
+
+Kaunsi scheme chahiye?`;
+    }
+
     // Beti schemes (specific)
-    if (q.includes('beti') || q.includes('girl child')) {
+    if (q.includes('beti') || q.includes('बेटी') || q.includes('girl child') ||
+        q.includes('ladki') || q.includes('लड़की') || q.includes('daughter')) {
       return `**Beti Schemes:**
 
 👧 **Sukanya Samriddhi:** 8.2% return
@@ -313,8 +380,37 @@ Apply: Bank ya CSC`;
 District Women office se contact kare`;
     }
 
+    // Ujjwala Yojana (specific)
+    if (q.includes('ujjwala') || q.includes('उज्ज्वला') || q.includes('lpg') ||
+        q.includes('gas') || q.includes('cylinder') || q.includes('silinder') ||
+        q.includes('rasoi') || q.includes('रसोई')) {
+      return `**Ujjwala Yojana:**
+
+🔥 **FREE LPG Connection!**
+
+✅ **Benefits:**
+- Free gas connection
+- First cylinder free
+- ₹1,600 subsidy
+
+📋 **Eligibility:**
+- BPL family
+- No existing LPG connection
+- Adult woman of household
+
+📱 **Apply:** 
+- Gas agency jaaye
+- Online: pmuy.gov.in
+
+**Documents:** Aadhaar, BPL card, bank passbook
+
+📞 **Helpline:** 1800-266-6696`;
+    }
+
     // Jan Aushadhi (specific)
-    if (q.includes('aushadhi') || q.includes('औषधि') || q.includes('medicine') || q.includes('pharmacy')) {
+    if (q.includes('aushadhi') || q.includes('औषधि') || q.includes('medicine') || 
+        q.includes('pharmacy') || q.includes('dawai') || q.includes('दवाई') ||
+        q.includes('sasti dawa') || q.includes('cheap medicine') || q.includes('generic')) {
       return `**Jan Aushadhi Kendra:**
 
 💊 **Discount:** 50-90% on medicines!
@@ -327,32 +423,51 @@ Same quality, kam price!`;
     }
 
     // General/Welcome (only if truly general)
-    if (q.includes('help') || q.includes('madad') || q.includes('scheme') || q.length < 15) {
+    if (q.includes('help') || q.includes('madad') || q.includes('मदद') ||
+        q.includes('scheme') || q.includes('yojana') || q.includes('योजना') ||
+        q.includes('sarkari') || q.includes('सरकारी') || q.includes('government') ||
+        q.length < 10) {
       return `Kisi bhi scheme ke baare me seedha pucho:
 
 🌾 "PM KISAN apply kaise kare"
-🏥 "health scheme batao"
+🏥 "Ayushman card kaise banaye"
 👧 "beti ke liye scheme"
 🏠 "ghar ke liye yojana"
 📚 "scholarship chahiye"
 💼 "business loan"
 📋 "ration card banwana hai"
 👵 "pension scheme"
+👩 "mahila yojana"
 
 Direct question pucho!`;
     }
 
-    // If no match, smart suggestion
-    return `Samajh nahi aaya. Aap ye puch sakte ho:
+    // If no match, provide helpful default with common options
+    if (i18n.language === 'hi') {
+      return `मुझे समझ नहीं आया। कृपया इनमें से कोई पूछें:
 
-🌾 **Kisano ke liye:** "PM KISAN"
-🏥 **Health:** "Ayushman card"  
-👧 **Beti:** "Sukanya scheme"
-🏠 **Ghar:** "PM Awas"
-📚 **Padhai:** "scholarship"
-💼 **Business:** "MUDRA loan"
+🏥 "Ayushman card kaise banaye"
+🌾 "PM KISAN ke liye apply"  
+👩 "Mahila yojana batao"
+🏠 "PM Awas yojana"
+📚 "Scholarship scheme"
+💼 "Business ke liye loan"
+🔥 "Ujjwala gas yojana"
 
-Kya chahiye?`;
+Kya jaanna chahte ho?`;
+    }
+
+    return `I couldn't understand that. Please try asking about:
+
+🏥 "Ayushman card" - Health coverage
+🌾 "PM KISAN" - Farmer benefits  
+👩 "Women schemes" - Mahila yojana
+🏠 "PM Awas" - Housing scheme
+📚 "Scholarship" - Education
+💼 "MUDRA loan" - Business loan
+🔥 "Ujjwala" - Free LPG
+
+What would you like to know?`;
   };
 
   const startRecording = () => {
@@ -496,19 +611,19 @@ Kya chahiye?`;
             {/* Quick Actions */}
             <div className="mt-3 flex flex-wrap gap-2">
               <button
-                onClick={() => setInputMessage('PM-KISAN scheme')}
+                onClick={() => sendMessage('PM-KISAN scheme')}
                 className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
               >
                 PM-KISAN
               </button>
               <button
-                onClick={() => setInputMessage('Ayushman Bharat')}
+                onClick={() => sendMessage('Ayushman Bharat card kaise banaye')}
                 className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
               >
                 Ayushman
               </button>
               <button
-                onClick={() => setInputMessage('Women welfare schemes')}
+                onClick={() => sendMessage('Women welfare schemes batao')}
                 className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
               >
                 Women welfare
