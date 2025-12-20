@@ -8,7 +8,14 @@ const LanguageSelector = ({ variant = 'default' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
+  // Get short language code (e.g., 'en' from 'en-US')
+  const getShortLangCode = (lang) => {
+    if (!lang) return 'en';
+    return lang.split('-')[0].split('_')[0];
+  };
+
+  const currentLangCode = getShortLangCode(i18n.language);
+  const currentLanguage = languages.find(lang => lang.code === currentLangCode) || languages[0];
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -21,9 +28,17 @@ const LanguageSelector = ({ variant = 'default' }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const changeLanguage = (langCode) => {
-    i18n.changeLanguage(langCode);
-    setIsOpen(false);
+  const changeLanguage = async (langCode) => {
+    try {
+      await i18n.changeLanguage(langCode);
+      // Force localStorage update
+      localStorage.setItem('i18nextLng', langCode);
+      setIsOpen(false);
+      // Trigger a re-render by updating document language
+      document.documentElement.lang = langCode;
+    } catch (error) {
+      console.error('Error changing language:', error);
+    }
   };
 
   // Compact variant for navbar
@@ -47,7 +62,7 @@ const LanguageSelector = ({ variant = 'default' }) => {
                   key={lang.code}
                   onClick={() => changeLanguage(lang.code)}
                   className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${
-                    currentLanguage.code === lang.code ? 'bg-blue-600/20 text-blue-400' : 'text-slate-300'
+                    currentLangCode === lang.code ? 'bg-blue-600/20 text-blue-400' : 'text-slate-300'
                   }`}
                 >
                   <span className="text-lg">{lang.flag}</span>
@@ -55,7 +70,7 @@ const LanguageSelector = ({ variant = 'default' }) => {
                     <span className="text-sm font-medium">{lang.nativeName}</span>
                     <span className="text-xs text-slate-500">{lang.name}</span>
                   </div>
-                  {currentLanguage.code === lang.code && (
+                  {currentLangCode === lang.code && (
                     <span className="ml-auto text-blue-400">✓</span>
                   )}
                 </button>
@@ -90,17 +105,17 @@ const LanguageSelector = ({ variant = 'default' }) => {
                 key={lang.code}
                 onClick={() => changeLanguage(lang.code)}
                 className={`w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-slate-700/50 transition-colors ${
-                  currentLanguage.code === lang.code ? 'bg-blue-600/20' : ''
+                  currentLangCode === lang.code ? 'bg-blue-600/20' : ''
                 }`}
               >
                 <span className="text-xl">{lang.flag}</span>
                 <div className="flex flex-col flex-1">
-                  <span className={`text-sm font-medium ${currentLanguage.code === lang.code ? 'text-blue-400' : 'text-white'}`}>
+                  <span className={`text-sm font-medium ${currentLangCode === lang.code ? 'text-blue-400' : 'text-white'}`}>
                     {lang.nativeName}
                   </span>
                   <span className="text-xs text-slate-500">{lang.name}</span>
                 </div>
-                {currentLanguage.code === lang.code && (
+                {currentLangCode === lang.code && (
                   <span className="text-blue-400 text-lg">✓</span>
                 )}
               </button>

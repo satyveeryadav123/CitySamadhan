@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from './store/authStore';
 
 // Pages
@@ -34,6 +35,7 @@ import ChatBot from './components/ChatBot';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { t } = useTranslation();
   const { isAuthenticated, user, loading } = useAuthStore();
 
   // Show loading state while fetching user
@@ -42,7 +44,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-400 mx-auto"></div>
-          <p className="mt-4 text-slate-300">Loading...</p>
+          <p className="mt-4 text-slate-300">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -65,10 +67,25 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 function App() {
   const { fetchUser, isAuthenticated } = useAuthStore();
+  const { i18n } = useTranslation();
+  const [, setLanguageKey] = useState(i18n.language);
 
   useEffect(() => {
     fetchUser();
   }, [fetchUser]);
+
+  // Listen for language changes and trigger re-render
+  useEffect(() => {
+    const handleLanguageChange = (lng) => {
+      setLanguageKey(lng);
+      document.documentElement.lang = lng;
+    };
+
+    i18n.on('languageChanged', handleLanguageChange);
+    return () => {
+      i18n.off('languageChanged', handleLanguageChange);
+    };
+  }, [i18n]);
 
   return (
     <>

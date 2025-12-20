@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftIcon,
   BuildingOfficeIcon,
@@ -12,9 +13,11 @@ import {
   ClockIcon,
   XCircleIcon
 } from '@heroicons/react/24/outline';
+import LanguageSelector from '../../components/LanguageSelector';
 import { getProperties, getTransfers } from '../../services/landService';
 
 export default function MyProperties() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('properties');
   const [properties, setProperties] = useState([]);
   const [transfers, setTransfers] = useState([]);

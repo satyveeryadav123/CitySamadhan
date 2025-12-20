@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -10,6 +11,7 @@ import {
   CheckIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
+import LanguageSelector from '../../components/LanguageSelector';
 import { registerProperty, uploadPropertyDocument } from '../../services/landService';
 import { useAuthStore } from '../../store/authStore';
 

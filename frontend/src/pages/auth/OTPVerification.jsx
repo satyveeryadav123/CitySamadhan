@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 
 const OTPVerification = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { verifyOTP, loading } = useAuthStore();

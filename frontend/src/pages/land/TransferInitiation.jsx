@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftIcon,
   ArrowPathIcon,
@@ -10,6 +11,7 @@ import {
   XMarkIcon,
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
+import LanguageSelector from '../../components/LanguageSelector';
 import { getPropertyById, initiateTransfer } from '../../services/landService';
 import { useAuthStore } from '../../store/authStore';
 
@@ -22,6 +24,7 @@ const TRANSFER_TYPES = [
 ];
 
 export default function TransferInitiation() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuthStore();

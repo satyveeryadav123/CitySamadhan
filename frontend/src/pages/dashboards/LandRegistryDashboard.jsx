@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 import {
   FaSignOutAlt,
@@ -19,6 +21,7 @@ import {
 } from 'react-icons/fa';
 
 const LandRegistryDashboard = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('pending');

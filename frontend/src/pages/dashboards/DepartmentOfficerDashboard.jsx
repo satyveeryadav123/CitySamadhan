@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { complaintService } from '../../services/complaintService';
 import { userService } from '../../services/userService';
 import FieldWorkerManagement from '../../components/FieldWorkerManagement';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 import {
   FaSignOutAlt,
@@ -16,6 +18,7 @@ import {
 } from 'react-icons/fa';
 
 const DepartmentOfficerDashboard = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const isDepartmentHead = user?.role === 'department_head';
   const [activeTab, setActiveTab] = useState('complaints');

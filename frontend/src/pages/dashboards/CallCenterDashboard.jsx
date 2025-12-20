@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { complaintService } from '../../services/complaintService';
 import { departmentService } from '../../services/departmentService';
 import { categoryService } from '../../services/categoryService';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 import {
   FaSignOutAlt,
@@ -14,6 +16,7 @@ import {
 } from 'react-icons/fa';
 
 const CallCenterDashboard = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const [activeTab, setActiveTab] = useState('file'); // file, recent
   const [recentComplaints, setRecentComplaints] = useState([]);

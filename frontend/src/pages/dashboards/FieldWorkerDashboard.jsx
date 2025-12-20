@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { complaintService } from '../../services/complaintService';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 import {
   FaSignOutAlt,
@@ -13,6 +15,7 @@ import {
 } from 'react-icons/fa';
 
 const FieldWorkerDashboard = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const [tasks, setTasks] = useState([]);
   const [selectedTask, setSelectedTask] = useState(null);

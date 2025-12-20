@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { complaintService } from '../../services/complaintService';
 import { userService } from '../../services/userService';
 import { departmentService } from '../../services/departmentService';
 import UserManagement from '../../components/UserManagement';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 import {
   FaSignOutAlt,
@@ -21,6 +23,7 @@ import {
 } from 'react-icons/fa';
 
 const AdminDashboard = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const [activeTab, setActiveTab] = useState('overview'); // overview, complaints, users, manage-users
   const [stats, setStats] = useState(null);
@@ -142,7 +145,7 @@ const AdminDashboard = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-          <p className="mt-4 text-slate-300">Loading dashboard...</p>
+          <p className="mt-4 text-slate-300">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -155,16 +158,19 @@ const AdminDashboard = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-              <p className="text-sm text-slate-400">Welcome, {user?.name} • System Administrator</p>
+              <h1 className="text-2xl font-bold text-white">{t('dashboard.overview')}</h1>
+              <p className="text-sm text-slate-400">{t('dashboard.welcome')}, {user?.name}</p>
             </div>
-            <button
-              onClick={handleLogout}
-              className="flex items-center space-x-2 px-4 py-2 text-slate-300 hover:text-red-400 hover:bg-red-900/30 rounded-md transition"
-            >
-              <FaSignOutAlt />
-              <span>Logout</span>
-            </button>
+            <div className="flex items-center space-x-4">
+              <LanguageSelector variant="compact" />
+              <button
+                onClick={handleLogout}
+                className="flex items-center space-x-2 px-4 py-2 text-slate-300 hover:text-red-400 hover:bg-red-900/30 rounded-md transition"
+              >
+                <FaSignOutAlt />
+                <span>{t('nav.logout')}</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -182,7 +188,7 @@ const AdminDashboard = () => {
               }`}
             >
               <FaChartLine className="inline mr-2" />
-              Overview
+              {t('dashboard.overview')}
             </button>
             <button
               onClick={() => setActiveTab('complaints')}
@@ -193,7 +199,7 @@ const AdminDashboard = () => {
               }`}
             >
               <FaFileAlt className="inline mr-2" />
-              Complaints
+              {t('dashboard.complaintManagement')}
             </button>
             <button
               onClick={() => setActiveTab('users')}
@@ -204,7 +210,7 @@ const AdminDashboard = () => {
               }`}
             >
               <FaUsers className="inline mr-2" />
-              Users
+              {t('dashboard.userManagement')}
             </button>
             <button
               onClick={() => setActiveTab('manage-users')}
@@ -215,7 +221,7 @@ const AdminDashboard = () => {
               }`}
             >
               <FaUserPlus className="inline mr-2" />
-              Manage Users
+              {t('dashboard.manageUsers')}
             </button>
           </div>
         </div>
@@ -226,22 +232,22 @@ const AdminDashboard = () => {
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <StatCard
-                title="Total Complaints"
+                title={t('dashboard.totalComplaints')}
                 value={stats.total?.[0]?.count || stats.totalComplaints || 0}
                 icon={<FaFileAlt className="text-3xl text-blue-600" />}
               />
               <StatCard
-                title="Pending"
+                title={t('dashboard.pending')}
                 value={stats.byStatus?.find(s => s._id === 'pending')?.count || stats.pendingComplaints || 0}
                 icon={<FaClock className="text-3xl text-yellow-600" />}
               />
               <StatCard
-                title="Resolved"
+                title={t('dashboard.resolved')}
                 value={stats.byStatus?.find(s => s._id === 'resolved')?.count || stats.resolvedComplaints || 0}
                 icon={<FaCheckCircle className="text-3xl text-green-600" />}
               />
               <StatCard
-                title="Total Users"
+                title={t('dashboard.userManagement')}
                 value={stats.totalUsers || 0}
                 icon={<FaUsers className="text-3xl text-purple-600" />}
               />

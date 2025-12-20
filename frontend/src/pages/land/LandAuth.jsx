@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { MapIcon, UserIcon, PhoneIcon, EnvelopeIcon, KeyIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import LanguageSelector from '../../components/LanguageSelector';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 
 export default function LandAuth() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { setUser, fetchUser } = useAuthStore();
   const [isLogin, setIsLogin] = useState(true);
