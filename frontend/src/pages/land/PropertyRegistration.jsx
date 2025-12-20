@@ -204,37 +204,55 @@ export default function PropertyRegistration() {
       const propertyData = {
         ...formData,
         area: {
-          value: parseFloat(formData.area.value),
+          value: parseFloat(formData.area.value) || 0,
           unit: formData.area.unit
         },
         marketValue: formData.marketValue ? parseFloat(formData.marketValue) : undefined,
         guidanceValue: formData.guidanceValue ? parseFloat(formData.guidanceValue) : undefined
       };
 
+      console.log('Submitting property data:', propertyData);
+
       // Register property
       const response = await registerProperty(propertyData);
+      console.log('Registration response:', response);
       
-      if (!response.success) {
-        throw new Error(response.message);
+      if (!response || !response.success) {
+        throw new Error(response?.message || 'Registration failed');
       }
 
-      const propertyId = response.data.property._id;
-      setCreatedPropertyId(response.data.property.propertyId);
+      // Get property ID from response - handle different response structures
+      const property = response.data?.property || response.property;
+      if (!property) {
+        throw new Error('No property data in response');
+      }
+
+      const propertyId = property._id;
+      const propertyDisplayId = property.propertyId;
+      setCreatedPropertyId(propertyDisplayId);
+
+      console.log('Property registered:', propertyId);
 
       // Upload documents
+      let uploadCount = 0;
       for (const doc of documents) {
         try {
+          console.log('Uploading document:', doc.name);
           await uploadPropertyDocument(propertyId, doc.file, doc.type, doc.name);
           setUploadedDocs(prev => [...prev, doc.name]);
+          uploadCount++;
         } catch (uploadError) {
           console.error('Document upload error:', uploadError);
+          // Continue with other documents even if one fails
         }
       }
 
+      console.log(`${uploadCount} documents uploaded successfully`);
       setSuccess(true);
     } catch (err) {
       console.error('Registration error:', err);
-      setError(err.response?.data?.message || err.message || 'Failed to register property');
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to register property. Please try again.';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

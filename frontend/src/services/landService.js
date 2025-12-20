@@ -4,41 +4,66 @@ import api from './api';
 
 // Register a new property
 export const registerProperty = async (propertyData) => {
-  const response = await api.post('/land/properties', propertyData);
-  return response.data;
+  try {
+    const response = await api.post('/land/properties', propertyData);
+    return response.data;
+  } catch (error) {
+    console.error('Register property service error:', error);
+    throw error;
+  }
 };
 
 // Get all properties (with filters)
 export const getProperties = async (params = {}) => {
-  const response = await api.get('/land/properties', { params });
-  return response.data;
+  try {
+    const response = await api.get('/land/properties', { params });
+    return response.data;
+  } catch (error) {
+    console.error('Get properties service error:', error);
+    throw error;
+  }
 };
 
 // Get single property by ID
 export const getPropertyById = async (id) => {
-  const response = await api.get(`/land/properties/${id}`);
-  return response.data;
+  try {
+    const response = await api.get(`/land/properties/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Get property by ID service error:', error);
+    throw error;
+  }
 };
 
 // Verify property publicly (no auth required)
 export const verifyProperty = async (params) => {
-  const response = await api.get('/land/properties/verify', { params });
-  return response.data;
+  try {
+    const response = await api.get('/land/properties/verify', { params });
+    return response.data;
+  } catch (error) {
+    console.error('Verify property service error:', error);
+    throw error;
+  }
 };
 
 // Upload document to property
 export const uploadPropertyDocument = async (propertyId, file, documentType, documentName) => {
-  const formData = new FormData();
-  formData.append('document', file);
-  formData.append('documentType', documentType);
-  formData.append('documentName', documentName || file.name);
-  
-  const response = await api.post(`/land/properties/${propertyId}/documents`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  });
-  return response.data;
+  try {
+    const formData = new FormData();
+    formData.append('document', file);
+    formData.append('documentType', documentType);
+    formData.append('documentName', documentName || file.name);
+    
+    const response = await api.post(`/land/properties/${propertyId}/documents`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Upload document service error:', error);
+    throw error;
+  }
 };
 
 // Verify property by official
