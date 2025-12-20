@@ -27,12 +27,20 @@ export default function PropertyDetails() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetchPropertyDetails();
+    if (id) {
+      fetchPropertyDetails();
+    } else {
+      setError('No property ID provided');
+      setLoading(false);
+    }
   }, [id]);
 
   const fetchPropertyDetails = async () => {
     try {
       setLoading(true);
+      setError('');
+      console.log('Fetching property with ID:', id);
+      
       const response = await getPropertyById(id);
       
       console.log('Property response:', response);
@@ -40,17 +48,19 @@ export default function PropertyDetails() {
       if (response && response.success) {
         // Handle different response formats
         const propertyData = response.data?.property || response.data || response.property;
+        console.log('Property data:', propertyData);
         if (propertyData) {
           setProperty(propertyData);
         } else {
-          setError('Property data not found');
+          setError('Property data not found in response');
         }
       } else {
         setError(response?.message || 'Property not found');
       }
     } catch (err) {
       console.error('Error fetching property:', err);
-      setError(err.response?.data?.message || err.message || 'Failed to load property details');
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to load property details';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -88,11 +98,13 @@ export default function PropertyDetails() {
     const colors = {
       'verified': 'bg-green-500',
       'pending': 'bg-yellow-500',
+      'submitted': 'bg-yellow-500',
       'under_verification': 'bg-blue-500',
       'rejected': 'bg-red-500',
-      'draft': 'bg-gray-500'
+      'draft': 'bg-gray-500',
+      'dispute': 'bg-orange-500'
     };
-    return colors[status] || 'bg-gray-500';
+    return colors[status] || 'bg-yellow-500';
   };
 
   if (loading) {
@@ -150,11 +162,11 @@ export default function PropertyDetails() {
                   {property.propertyId}
                 </h1>
                 <div className="flex items-center space-x-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${getStatusColor(property.verificationStatus)}`}>
-                    {property.verificationStatus?.toUpperCase()}
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${getStatusColor(property.status || 'pending')}`}>
+                    {(property.status || 'pending')?.toUpperCase().replace('_', ' ')}
                   </span>
                   <span className="text-slate-400 text-sm capitalize">
-                    {property.propertyType} Property
+                    {property.propertyType || 'Unknown'} Property
                   </span>
                 </div>
               </div>
@@ -294,7 +306,7 @@ export default function PropertyDetails() {
             <div className="space-y-3">
               <div>
                 <p className="text-sm text-slate-400">Status</p>
-                <p className="text-white font-medium capitalize">{property.verificationStatus}</p>
+                <p className="text-white font-medium capitalize">{(property.status || 'pending')?.replace('_', ' ')}</p>
               </div>
               {property.verifiedAt && (
                 <div>
